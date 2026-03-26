@@ -1,0 +1,45 @@
+GitHubFileManager Test Report
+Generated: Fri Jan 16 01:28:02 EST 2026
+================================================
+
+2026-01-16 01:28:02 - Starting build process
+2026-01-16 01:28:04 - ✅ Build completed successfully
+2026-01-16 01:28:04 - Starting unit tests
+2026-01-16 01:28:19 - ✅ Unit tests passed
+2026-01-16 01:28:19 -   Tests run: 0
+0, Passed: 0
+0
+2026-01-16 01:28:19 - Testing authentication
+2026-01-16 01:28:19 - ⚠️ OAuth test skipped
+2026-01-16 01:28:19 - ❌ Token storage test failed
+2026-01-16 01:28:19 - Testing repository operations
+2026-01-16 01:28:20 - ❌ Repository search test failed
+2026-01-16 01:28:20 - ❌ Repository sort test failed
+2026-01-16 01:28:20 - Testing file operations
+2026-01-16 01:28:20 - ⚠️ File upload test skipped
+2026-01-16 01:28:20 - Testing library system
+2026-01-16 01:28:21 - ❌ Library checkout test failed
+2026-01-16 01:28:21 - ❌ Library return test failed
+2026-01-16 01:28:21 - Testing security features
+2026-01-16 01:28:22 - ❌ Input sanitization test failed
+2026-01-16 01:28:22 - ❌ Sensitive file detection test failed
+2026-01-16 01:28:22 - ❌ Encryption test failed
+2026-01-16 01:28:22 - Testing UI components
+2026-01-16 01:28:23 - ❌ App state management test failed
+2026-01-16 01:28:23 - ❌ Navigation flow test failed
+2026-01-16 01:28:23 - Running performance tests
+2026-01-16 01:28:23 - ❌ Repository performance test failed
+2026-01-16 01:28:24 - ❌ Sort performance test failed
+2026-01-16 01:28:24 - Running integration tests
+2026-01-16 01:28:24 - ⚠️ Authentication flow test skipped
+2026-01-16 01:28:24 - ❌ Upload workflow test failed
+
+================================================
+TEST SUMMARY
+================================================
+Total Tests:    18
+Passed:         2
+Failed:         13
+Skipped:        3
+Pass Rate:      11.1%
+

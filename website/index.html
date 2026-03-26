@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub File Manager - Never Lose a File Again</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #0d1117;
+            color: #e6edf3;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Scroll animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(60px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+
+        /* Nav */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            padding: 16px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(13, 17, 23, 0.7);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 17px;
+            font-weight: 600;
+            color: #fff;
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        .nav-brand img { width: 32px; height: 32px; border-radius: 8px; }
+
+        .nav-links {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: #8b949e;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover { color: #e6edf3; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 24px;
+            background: #8b5cf6;
+            color: #fff;
+            border: none;
+            border-radius: 980px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-primary:hover {
+            background: #7c3aed;
+            transform: scale(1.04);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.1);
+            border-color: rgba(139, 92, 246, 0.4);
+        }
+
+        .btn-large {
+            padding: 16px 36px;
+            font-size: 17px;
+            border-radius: 980px;
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            text-align: center;
+            padding: 200px 40px 60px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 1000px;
+            height: 600px;
+            background: radial-gradient(ellipse at center, rgba(139, 92, 246, 0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        h1 {
+            font-size: clamp(48px, 7vw, 80px);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            margin-bottom: 28px;
+            background: linear-gradient(135deg, #ffffff 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-sub {
+            font-size: 21px;
+            color: #7d8590;
+            max-width: 580px;
+            margin: 0 auto 48px;
+            line-height: 1.6;
+            font-weight: 400;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Carousel */
+        .app-preview {
+            max-width: 1100px;
+            margin: 80px auto 0;
+            padding: 0 40px;
+        }
+
+        .screenshot-carousel {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 80px rgba(139, 92, 246, 0.08);
+        }
+
+        .carousel-track { position: relative; width: 100%; background: #0d1117; }
+        .carousel-slide { width: 100%; display: none; }
+        .carousel-slide.active { display: block; }
+
+        .carousel-nav {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 20px 0;
+            background: #0d1117;
+        }
+
+        .carousel-pill {
+            padding: 6px 16px;
+            border-radius: 980px;
+            border: 1px solid rgba(255,255,255,0.06);
+            background: transparent;
+            color: #484f58;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .carousel-pill.active {
+            background: rgba(139, 92, 246, 0.15);
+            border-color: rgba(139, 92, 246, 0.3);
+            color: #a78bfa;
+        }
+
+        .carousel-pill:hover { color: #e6edf3; }
+
+        /* Section spacing */
+        .section { max-width: 1100px; margin: 0 auto; padding: 160px 40px; }
+        .section-sm { max-width: 800px; margin: 0 auto; padding: 140px 40px; }
+
+        .section-label {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            color: #e6edf3;
+        }
+
+        .section-body {
+            font-size: 18px;
+            color: #7d8590;
+            line-height: 1.7;
+            max-width: 560px;
+        }
+
+        .glow-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(139, 92, 246, 0.3), transparent);
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        /* Pain section */
+        .pain-section {
+            text-align: center;
+            position: relative;
+        }
+
+        .pain-section .section-title {
+            max-width: 700px;
+            margin: 0 auto 24px;
+        }
+
+        .pain-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            margin-top: 64px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .pain-card {
+            background: #161b22;
+            padding: 40px 28px;
+            text-align: center;
+            transition: background 0.3s;
+        }
+
+        .pain-card:hover { background: #1c2128; }
+
+        .pain-emoji { font-size: 36px; margin-bottom: 16px; }
+
+        .pain-card h4 {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #e6edf3;
+        }
+
+        .pain-card p { font-size: 14px; color: #7d8590; line-height: 1.5; }
+
+        /* Feature rows */
+        .feature-row {
+            display: flex;
+            gap: 80px;
+            align-items: center;
+        }
+
+        .feature-row.reverse { flex-direction: row-reverse; }
+
+        .feature-text { flex: 1; min-width: 300px; }
+        .feature-image { flex: 1.2; min-width: 300px; }
+
+        .feature-image img {
+            width: 100%;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: 0 24px 80px rgba(0,0,0,0.4);
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .feature-image img:hover { transform: scale(1.02); }
+
+        .check-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .check-list li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 15px;
+            color: #8b949e;
+        }
+
+        .check-list .check {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-top: 80px;
+        }
+
+        .stat-card {
+            background: #161b22;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 40px;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .stat-label { font-size: 13px; color: #7d8590; margin-top: 6px; }
+
+        /* Card grid */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .grid-card {
+            background: #161b22;
+            padding: 40px 32px;
+            transition: background 0.3s;
+        }
+
+        .grid-card:hover { background: #1c2128; }
+
+        .grid-card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .grid-card h3 {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #e6edf3;
+        }
+
+        .grid-card p { font-size: 14px; color: #7d8590; line-height: 1.6; }
+
+        /* Built for Mac */
+        .mac-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2px;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-top: 48px;
+        }
+
+        .mac-card {
+            background: #161b22;
+            padding: 36px 24px;
+            text-align: center;
+        }
+
+        .mac-card .mac-icon { font-size: 28px; margin-bottom: 12px; }
+        .mac-card h4 { font-size: 15px; font-weight: 700; color: #e6edf3; margin-bottom: 4px; }
+        .mac-card p { font-size: 13px; color: #7d8590; }
+
+        /* CTA */
+        .cta {
+            text-align: center;
+            padding: 160px 40px;
+            position: relative;
+        }
+
+        .cta-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .cta .section-title {
+            font-size: clamp(36px, 5vw, 56px);
+            max-width: 600px;
+            margin: 0 auto 16px;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(255,255,255,0.04);
+            padding: 48px 40px;
+            text-align: center;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-bottom: 20px;
+        }
+
+        .footer-links a { color: #484f58; text-decoration: none; font-size: 13px; font-weight: 500; }
+        .footer-links a:hover { color: #a78bfa; }
+        .footer-copy { font-size: 12px; color: #30363d; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .feature-row, .feature-row.reverse { flex-direction: column; gap: 40px; }
+            .pain-grid, .stats-grid, .card-grid, .mac-features { grid-template-columns: 1fr; }
+            .carousel-nav { flex-wrap: wrap; }
+            .section, .section-sm { padding: 100px 24px; }
+            nav { padding: 12px 20px; }
+            .nav-links { gap: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Nav -->
+    <nav>
+        <a href="#" class="nav-brand">
+            <img src="app-icon.png" alt="GitHub File Manager">
+            GitHub File Manager
+        </a>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#how-it-works">How It Works</a>
+            <a href="https://github.com/AgewellEPM/GitHubFileManager" target="_blank">GitHub</a>
+            <a href="#download" class="btn-primary">Download for Mac</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-glow"></div>
+        <h1>Never lose a file again.</h1>
+        <p class="hero-sub">Stop buying external hard drives that fail. Stop losing projects to dead laptops. Your code lives on GitHub &mdash; checked in, checked out, and backed up automatically. Work from anywhere.</p>
+        <div class="hero-buttons">
+            <a href="#download" class="btn-primary btn-large">
+                <svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 110 16A8 8 0 018 0zm1 4.5a1 1 0 10-2 0V8L5.354 6.354a.5.5 0 10-.708.708l3 3a.5.5 0 00.708 0l3-3a.5.5 0 00-.708-.708L9 8V4.5z"/></svg>
+                Download for Mac
+            </a>
+            <a href="https://github.com/AgewellEPM/GitHubFileManager" target="_blank" class="btn-primary btn-large btn-secondary">View on GitHub</a>
+        </div>
+    </section>
+
+    <!-- Carousel -->
+    <div class="app-preview reveal">
+        <div class="screenshot-carousel" id="carousel">
+            <div class="carousel-track">
+                <img src="ss-repos.png" alt="Repository Browser" class="carousel-slide active">
+                <img src="ss-welcome.png" alt="Welcome Screen" class="carousel-slide">
+                <img src="ss-insights.png" alt="AI Insights" class="carousel-slide">
+                <img src="ss-library.png" alt="Project Library" class="carousel-slide">
+                <img src="ss-code.png" alt="Code Viewer" class="carousel-slide">
+                <img src="ss-history.png" alt="Git History" class="carousel-slide">
+            </div>
+            <div class="carousel-nav">
+                <button class="carousel-pill active" onclick="goToSlide(0)">Repositories</button>
+                <button class="carousel-pill" onclick="goToSlide(1)">Welcome</button>
+                <button class="carousel-pill" onclick="goToSlide(2)">AI Insights</button>
+                <button class="carousel-pill" onclick="goToSlide(3)">Library</button>
+                <button class="carousel-pill" onclick="goToSlide(4)">Code Viewer</button>
+                <button class="carousel-pill" onclick="goToSlide(5)">Git History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pain Points -->
+    <section class="section-sm pain-section">
+        <div class="reveal">
+            <p class="section-label" style="color:#f85149;">The problem is real</p>
+            <h2 class="section-title">Hard drives fail. External drives get lost. Files disappear.</h2>
+            <p class="section-body" style="max-width:600px;margin:0 auto;text-align:center;">You've spent hundreds on external drives that sit in a drawer. You've lost a project to a dead laptop. You've emailed yourself a zip file "just in case." There has to be a better way &mdash; and there is. Stop relying on hardware that fails and start keeping your work where it can't be destroyed.</p>
+        </div>
+        <div class="pain-grid reveal reveal-delay-1">
+            <div class="pain-card">
+                <div class="pain-emoji">&#128165;</div>
+                <h4>$80 external drives that fail</h4>
+                <p>You bought the drive. You backed up once. It sat in a drawer. Then it died anyway.</p>
+            </div>
+            <div class="pain-card">
+                <div class="pain-emoji">&#128534;</div>
+                <h4>Projects on 5 different machines</h4>
+                <p>Your laptop, your desktop, that USB stick, iCloud maybe, a zip in your email&hellip;</p>
+            </div>
+            <div class="pain-card">
+                <div class="pain-emoji">&#128566;</div>
+                <h4>"Wait, which version is this?"</h4>
+                <p>project-final-v2-REAL-final-march.zip. Sound familiar?</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-line"></div>
+
+    <!-- The Solution -->
+    <section class="section-sm" style="text-align:center;">
+        <div class="reveal">
+            <p class="section-label" style="color:#8b5cf6;">The solution</p>
+            <h2 class="section-title" style="max-width:700px;margin:0 auto 24px;">Your Mac becomes truly stateless. Your code lives in the cloud.</h2>
+            <p class="section-body" style="max-width:620px;margin:0 auto;text-align:center;">No more external drives. No more "did I back this up?" Your projects live on GitHub &mdash; the most reliable infrastructure on the planet. <strong style="color:#e6edf3;">Check projects out</strong> when you start working. <strong style="color:#e6edf3;">Check them back in</strong> when you're done. Reformat your Mac, switch laptops, work from a coffee shop &mdash; your code is always there, always organized, always safe.</p>
+        </div>
+        <div class="stats-grid reveal reveal-delay-1">
+            <div class="stat-card">
+                <div class="stat-number" style="color:#8b5cf6;">100+</div>
+                <div class="stat-label">Repos at a glance</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color:#3fb950;">1-Click</div>
+                <div class="stat-label">Checkout & sync</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color:#58a6ff;">Auto</div>
+                <div class="stat-label">Backup on every build</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color:#d29922;">Zero</div>
+                <div class="stat-label">Files lost. Ever.</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-line"></div>
+
+    <!-- Feature Deep Dives -->
+    <section class="section" id="features">
+
+        <!-- Feature 1 -->
+        <div class="feature-row reveal" style="margin-bottom:160px;">
+            <div class="feature-text">
+                <p class="section-label" style="color:#3fb950;">Check Out, Check In</p>
+                <h2 class="section-title">A library system for your code.</h2>
+                <p class="section-body">Treat your projects like library books. Check them out to work on them. Check them back in when you're done. See who's working on what. Track due dates and overdue projects. This isn't just version control &mdash; it's <strong style="color:#e6edf3;">project accountability</strong>.</p>
+                <ul class="check-list">
+                    <li><span class="check" style="background:rgba(46,160,67,0.15);color:#3fb950;">&#10003;</span> Reserve projects so nobody overwrites your work</li>
+                    <li><span class="check" style="background:rgba(46,160,67,0.15);color:#3fb950;">&#10003;</span> Track active checkouts with due dates</li>
+                    <li><span class="check" style="background:rgba(46,160,67,0.15);color:#3fb950;">&#10003;</span> Activity timeline shows your weekly output</li>
+                    <li><span class="check" style="background:rgba(46,160,67,0.15);color:#3fb950;">&#10003;</span> Know exactly what you worked on and when</li>
+                </ul>
+            </div>
+            <div class="feature-image">
+                <img src="ss-library.png" alt="Project Library">
+            </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-row reverse reveal" style="margin-bottom:160px;">
+            <div class="feature-text">
+                <p class="section-label" style="color:#a78bfa;">All Your Repos</p>
+                <h2 class="section-title">100 repositories. One clean view.</h2>
+                <p class="section-body">No more tabbing through GitHub's web interface. See every repo you own &mdash; language, size, privacy, last update &mdash; in a single, searchable list. Check out any project to your Mac with one click. Upload new projects just as easily.</p>
+                <ul class="check-list">
+                    <li><span class="check" style="background:rgba(139,92,246,0.15);color:#a78bfa;">&#10003;</span> Search and sort by name, language, or date</li>
+                    <li><span class="check" style="background:rgba(139,92,246,0.15);color:#a78bfa;">&#10003;</span> One-click checkout downloads all files</li>
+                    <li><span class="check" style="background:rgba(139,92,246,0.15);color:#a78bfa;">&#10003;</span> Invite collaborators with role-based access</li>
+                    <li><span class="check" style="background:rgba(139,92,246,0.15);color:#a78bfa;">&#10003;</span> Upload entire projects from your Mac</li>
+                </ul>
+            </div>
+            <div class="feature-image">
+                <img src="ss-repos.png" alt="Repository Browser">
+            </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-row reveal" style="margin-bottom:160px;">
+            <div class="feature-text">
+                <p class="section-label" style="color:#58a6ff;">Deep Code Access</p>
+                <h2 class="section-title">Browse files. Read code. See history.</h2>
+                <p class="section-body">Open any file in any repo without cloning it first. View the source, check the git history, see every commit that touched that file. When you need to make a quick edit or investigate a change, the answer is two clicks away.</p>
+                <ul class="check-list">
+                    <li><span class="check" style="background:rgba(56,132,255,0.15);color:#58a6ff;">&#10003;</span> Full file tree navigation</li>
+                    <li><span class="check" style="background:rgba(56,132,255,0.15);color:#58a6ff;">&#10003;</span> In-app code viewer with line numbers</li>
+                    <li><span class="check" style="background:rgba(56,132,255,0.15);color:#58a6ff;">&#10003;</span> Git history per file with commit details</li>
+                    <li><span class="check" style="background:rgba(56,132,255,0.15);color:#58a6ff;">&#10003;</span> Upload and create new files directly</li>
+                </ul>
+            </div>
+            <div class="feature-image">
+                <img src="ss-code.png" alt="Code Viewer">
+            </div>
+        </div>
+
+        <!-- Feature 4 -->
+        <div class="feature-row reverse reveal" style="margin-bottom:80px;">
+            <div class="feature-text">
+                <p class="section-label" style="color:#f778ba;">AI-Powered</p>
+                <h2 class="section-title">Your projects, analyzed instantly.</h2>
+                <p class="section-body">Built-in AI scans your repositories and surfaces insights you'd miss &mdash; development velocity, documentation gaps, community engagement, repo health scores. Like having a senior developer review every project in your portfolio.</p>
+                <ul class="check-list">
+                    <li><span class="check" style="background:rgba(247,120,186,0.15);color:#f778ba;">&#10003;</span> AI-powered project health scoring</li>
+                    <li><span class="check" style="background:rgba(247,120,186,0.15);color:#f778ba;">&#10003;</span> Activity and engagement metrics</li>
+                    <li><span class="check" style="background:rgba(247,120,186,0.15);color:#f778ba;">&#10003;</span> Documentation quality detection</li>
+                    <li><span class="check" style="background:rgba(247,120,186,0.15);color:#f778ba;">&#10003;</span> Supports OpenAI, Claude, and more</li>
+                </ul>
+            </div>
+            <div class="feature-image">
+                <img src="ss-insights.png" alt="AI Insights">
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-line"></div>
+
+    <!-- More features grid -->
+    <section class="section">
+        <div class="reveal" style="text-align:center;margin-bottom:64px;">
+            <p class="section-label" style="color:#8b5cf6;">And there's more</p>
+            <h2 class="section-title" style="margin:0 auto;">Everything else you need, built in.</h2>
+        </div>
+        <div class="card-grid reveal reveal-delay-1">
+            <div class="grid-card">
+                <div class="grid-card-icon" style="background:rgba(139,92,246,0.12);">&#128274;</div>
+                <h3>Keychain Security</h3>
+                <p>Your GitHub token lives in macOS Keychain. Not in a config file. Not in a database. Never leaves your machine.</p>
+            </div>
+            <div class="grid-card">
+                <div class="grid-card-icon" style="background:rgba(46,160,67,0.12);">&#9889;</div>
+                <h3>Auto-Commit on Build</h3>
+                <p>Every successful Xcode or Swift build automatically commits and pushes. Your work is backed up before you even think about it.</p>
+            </div>
+            <div class="grid-card">
+                <div class="grid-card-icon" style="background:rgba(56,132,255,0.12);">&#128260;</div>
+                <h3>Pull Request Manager</h3>
+                <p>Create, review, and merge PRs without opening a browser. See diffs, comments, and CI status from the app.</p>
+            </div>
+            <div class="grid-card">
+                <div class="grid-card-icon" style="background:rgba(210,153,34,0.12);">&#128200;</div>
+                <h3>Kanban Boards</h3>
+                <p>Plan sprints with built-in Kanban. Drag tasks between columns, set priorities, track burndown &mdash; tied to your repos.</p>
+            </div>
+            <div class="grid-card">
+                <div class="grid-card-icon" style="background:rgba(247,120,186,0.12);">&#128737;</div>
+                <h3>Security Dashboard</h3>
+                <p>Vulnerability scanning, threat detection, and audit trails. Know what's happening in your codebase at all times.</p>
+            </div>
+            <div class="grid-card">
+                <div class="grid-card-icon" style="background:rgba(63,185,80,0.12);">&#128187;</div>
+                <h3>Menu Bar Quick Access</h3>
+                <p>Quick-sync, check build status, and jump to any repo from your menu bar. Always one click away.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-line"></div>
+
+    <!-- How it works -->
+    <section class="section-sm" id="how-it-works" style="text-align:center;">
+        <div class="reveal">
+            <p class="section-label" style="color:#3fb950;">Get started</p>
+            <h2 class="section-title">Up and running in 60 seconds.</h2>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:64px;text-align:left;margin-top:64px;">
+            <div class="reveal" style="display:flex;gap:28px;align-items:flex-start;">
+                <div style="width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;">1</div>
+                <div>
+                    <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">Download and open</h3>
+                    <p style="font-size:16px;color:#7d8590;line-height:1.7;">Get it from the Mac App Store or download directly. Native SwiftUI &mdash; no Electron, no bloat. Launches instantly on any Mac.</p>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-1" style="display:flex;gap:28px;align-items:flex-start;">
+                <div style="width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;">2</div>
+                <div>
+                    <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">Paste your GitHub token</h3>
+                    <p style="font-size:16px;color:#7d8590;line-height:1.7;">Create a Personal Access Token on GitHub and paste it in. Stored in your macOS Keychain &mdash; encrypted, secure, never leaves your machine. All your repos load instantly.</p>
+                </div>
+            </div>
+            <div class="reveal reveal-delay-2" style="display:flex;gap:28px;align-items:flex-start;">
+                <div style="width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#7c3aed);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;">3</div>
+                <div>
+                    <h3 style="font-size:20px;font-weight:700;margin-bottom:8px;">Work anywhere. Lose nothing.</h3>
+                    <p style="font-size:16px;color:#7d8590;line-height:1.7;">Check out projects, make your changes, check them back in. Enable auto-commit and your work pushes to GitHub after every build. Switch machines, reformat your Mac, doesn't matter. Your code is always safe.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-line"></div>
+
+    <!-- Built for Mac -->
+    <section class="section-sm" style="text-align:center;">
+        <div class="reveal">
+            <p class="section-label" style="color:#58a6ff;">Built for Mac</p>
+            <h2 class="section-title">A real Mac app. Not a web wrapper.</h2>
+            <p class="section-body" style="max-width:560px;margin:0 auto;">Built with SwiftUI from the ground up. No Electron. No web views. No 500MB memory footprint. It feels like it belongs on your Mac because it does.</p>
+        </div>
+        <div class="mac-features reveal reveal-delay-1">
+            <div class="mac-card">
+                <div class="mac-icon">&#9889;</div>
+                <h4>Instant Launch</h4>
+                <p>Opens in under 1 second</p>
+            </div>
+            <div class="mac-card">
+                <div class="mac-icon">&#128640;</div>
+                <h4>Apple Silicon Native</h4>
+                <p>M1 / M2 / M3 / M4 optimized</p>
+            </div>
+            <div class="mac-card">
+                <div class="mac-icon">&#128230;</div>
+                <h4>Zero Dependencies</h4>
+                <p>No npm, no runtime, no bloat</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="glow-line"></div>
+
+    <!-- CTA -->
+    <section class="cta" id="download">
+        <div class="cta-glow"></div>
+        <div class="reveal">
+            <h2 class="section-title">Stop losing files.<br>Start shipping.</h2>
+            <p style="font-size:18px;color:#7d8590;margin-bottom:40px;max-width:480px;margin-left:auto;margin-right:auto;">Join developers who trust GitHub File Manager to keep their code safe, organized, and accessible from anywhere.</p>
+            <div class="hero-buttons">
+                <a href="#" class="btn-primary btn-large">
+                    <img src="app-icon.png" width="22" height="22" style="border-radius:4px;">
+                    Download for Mac
+                </a>
+                <a href="https://apps.apple.com" class="btn-primary btn-large btn-secondary">
+                    <img src="app-icon.png" width="22" height="22" style="border-radius:4px;">
+                    Mac App Store
+                </a>
+            </div>
+            <p style="font-size:13px;color:#30363d;margin-top:20px;">Requires macOS 13 Ventura or later &middot; Universal binary</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-links">
+            <a href="https://github.com/AgewellEPM/GitHubFileManager">GitHub</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Support</a>
+            <a href="#">Release Notes</a>
+        </div>
+        <p class="footer-copy">&copy; 2026 Roll SEO LLC. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // Carousel
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const pills = document.querySelectorAll('.carousel-pill');
+
+        function goToSlide(n) {
+            slides[currentSlide].classList.remove('active');
+            pills[currentSlide].classList.remove('active');
+            currentSlide = n;
+            slides[currentSlide].classList.add('active');
+            pills[currentSlide].classList.add('active');
+        }
+
+        setInterval(() => goToSlide((currentSlide + 1) % slides.length), 5000);
+
+        // Scroll reveal
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>

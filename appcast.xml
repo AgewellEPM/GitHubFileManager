@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" xmlns:dc="http://purl.org/dc/elements/1.1/">
+    <channel>
+        <title>GitHub File Manager</title>
+        <link>https://your-domain.com/appcast.xml</link>
+        <description>Updates for GitHub File Manager</description>
+        <language>en</language>
+
+        <!--
+        SPARKLE APPCAST FEED
+
+        This XML file serves as the update feed for Sparkle auto-updater.
+        Host this file at a publicly accessible URL (e.g., GitHub Pages, your website).
+
+        Update this file each time you release a new version.
+
+        IMPORTANT SECURITY:
+        - Sign your releases with EdDSA (ed25519) signature
+        - Generate keys: ./bin/generate_keys
+        - Sign updates: ./bin/sign_update YourApp.zip
+        - Never commit your private key to git
+
+        Documentation: https://sparkle-project.org/documentation/
+        -->
+
+        <!-- Example Update Entry - Version 1.1.0 -->
+        <item>
+            <title>Version 1.1.0</title>
+            <link>https://your-domain.com/downloads/GitHubFileManager-1.1.0.zip</link>
+            <sparkle:version>1.1.0</sparkle:version>
+            <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+            <description><![CDATA[
+                <h2>What's New in Version 1.1.0</h2>
+                <ul>
+                    <li>✅ Added Sparkle auto-update framework</li>
+                    <li>✅ Enterprise ticket system with real-time chat</li>
+                    <li>✅ AI-powered conversation analysis for HR</li>
+                    <li>✅ Performance evaluation dashboard</li>
+                    <li>✅ Enhanced security with custom OAuth URI scheme</li>
+                    <li>🐛 Fixed OAuth security issues</li>
+                    <li>🔒 Removed hardcoded credentials</li>
+                </ul>
+
+                <h3>Enterprise Features</h3>
+                <ul>
+                    <li>Ticket routing and assignment system</li>
+                    <li>Real-time team collaboration</li>
+                    <li>7-dimensional performance scoring</li>
+                    <li>Compliance monitoring (GDPR, SOC2)</li>
+                    <li>Encrypted data storage</li>
+                    <li>Blockchain audit trails</li>
+                </ul>
+            ]]></description>
+            <pubDate>Mon, 30 Sep 2025 00:00:00 +0000</pubDate>
+            <enclosure
+                url="https://your-domain.com/downloads/GitHubFileManager-1.1.0.zip"
+                sparkle:version="1.1.0"
+                sparkle:shortVersionString="1.1.0"
+                sparkle:edSignature="YOUR_SIGNATURE_HERE"
+                length="50000000"
+                type="application/octet-stream" />
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+            <sparkle:releaseNotesLink>https://your-domain.com/release-notes/1.1.0.html</sparkle:releaseNotesLink>
+        </item>
+
+        <!-- Current Version - 1.0.0 -->
+        <item>
+            <title>Version 1.0.0</title>
+            <link>https://your-domain.com/downloads/GitHubFileManager-1.0.0.zip</link>
+            <sparkle:version>1.0.0</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+            <description><![CDATA[
+                <h2>Initial Release - Version 1.0.0</h2>
+                <ul>
+                    <li>✨ GitHub repository management</li>
+                    <li>📁 Advanced file browser</li>
+                    <li>🤖 AI-powered assistant</li>
+                    <li>📊 Project dashboard</li>
+                    <li>🔐 Secure OAuth authentication</li>
+                    <li>📚 Library system for repository organization</li>
+                    <li>🔒 Enterprise-grade security features</li>
+                    <li>🎨 Beautiful NN/g-compliant design</li>
+                </ul>
+            ]]></description>
+            <pubDate>Fri, 27 Sep 2025 00:00:00 +0000</pubDate>
+            <enclosure
+                url="https://your-domain.com/downloads/GitHubFileManager-1.0.0.zip"
+                sparkle:version="1.0.0"
+                sparkle:shortVersionString="1.0.0"
+                sparkle:edSignature="YOUR_SIGNATURE_HERE"
+                length="45000000"
+                type="application/octet-stream" />
+            <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+        </item>
+
+        <!--
+        TO ADD A NEW UPDATE:
+
+        1. Build your release:
+           swift build --configuration release
+
+        2. Create a .zip of your .app bundle:
+           ditto -c -k --sequesterRsrc --keepParent GitHubFileManager.app GitHubFileManager-X.X.X.zip
+
+        3. Sign the update (after installing Sparkle tools):
+           ./bin/sign_update GitHubFileManager-X.X.X.zip
+           This outputs the edSignature value
+
+        4. Get the file size:
+           ls -l GitHubFileManager-X.X.X.zip
+
+        5. Add a new <item> block above with:
+           - New version number
+           - Download URL
+           - EdDSA signature
+           - File size in bytes
+           - Release notes
+           - Publication date
+
+        6. Upload the .zip to your server
+
+        7. Upload this updated appcast.xml to your server
+
+        8. Users will automatically be notified of the update!
+        -->
+
+    </channel>
+</rss>

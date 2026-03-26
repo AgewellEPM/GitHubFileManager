@@ -1,0 +1,343 @@
+# Swift/Xcode Senior Engineer Development Vector Rules
+# Apple-Quality Standards for GitHubFileManager Development
+
+## 🎯 PRIME DIRECTIVE
+**NO FEATURE SHIPS WITHOUT PERFECT COMPILATION AND TESTING**
+
+---
+
+## ⚡ DEVELOPMENT VECTOR PROTOCOL
+
+### [RULE-001] BUILD VERIFICATION GATE
+```bash
+# MANDATORY after EVERY code change:
+swift build --configuration release
+xcodebuild -scheme GitHubFileManager -configuration Release build
+xcodebuild test -scheme GitHubFileManager
+
+# Success Criteria:
+✅ 0 errors
+✅ 0 warnings (or documented exceptions)
+✅ All tests pass
+✅ App launches successfully
+✅ No runtime crashes
+```
+
+### [RULE-002] FEATURE DEVELOPMENT CYCLE
+```
+1. Plan → 2. Code → 3. Build → 4. Test → 5. Verify → 6. Ship
+    ↑                                           ↓
+    └──────── If ANY failure, return here ──────┘
+```
+
+---
+
+## 📐 SWIFT CODE QUALITY VECTORS
+
+### [VEC-001] NAMING CONVENTIONS
+```swift
+// ✅ CORRECT - Apple Standard
+class RepositoryCheckoutManager { }
+protocol CheckoutManagerDelegate { }
+enum CheckoutStatus { }
+struct CheckoutConfiguration { }
+func performCheckout(for repository: Repository) { }
+let maximumCheckoutDuration: TimeInterval
+var isCheckoutInProgress: Bool
+
+// ❌ WRONG
+class repository_checkout_manager { }  // No underscores
+func PerformCheckout() { }             // No PascalCase for functions
+let max_duration: Int                   // No underscores, be specific
+```
+
+### [VEC-002] OPTIONALS HANDLING
+```swift
+// ✅ CORRECT - Safe unwrapping
+guard let user = currentUser else {
+    return .failure(.noUserAuthenticated)
+}
+
+if let repository = selectedRepository {
+    checkOut(repository)
+}
+
+let userName = user?.name ?? "Anonymous"
+
+// ❌ WRONG - Force unwrapping
+let user = currentUser!  // NEVER do this
+```
+
+### [VEC-003] ERROR HANDLING
+```swift
+// ✅ CORRECT - Comprehensive error handling
+enum LibraryError: LocalizedError {
+    case checkoutDenied(reason: String)
+    case networkFailure(Error)
+    case databaseCorruption
+
+    var errorDescription: String? {
+        switch self {
+        case .checkoutDenied(let reason):
+            return "Checkout denied: \(reason)"
+        case .networkFailure(let error):
+            return "Network error: \(error.localizedDescription)"
+        case .databaseCorruption:
+            return "Database corruption detected"
+        }
+    }
+}
+
+func checkout() throws -> CheckoutTicket {
+    guard hasPermission else {
+        throw LibraryError.checkoutDenied(reason: "Insufficient permissions")
+    }
+    // ...
+}
+```
+
+### [VEC-004] MEMORY MANAGEMENT
+```swift
+// ✅ CORRECT - Prevent retain cycles
+class CheckoutManager {
+    var completion: ((Result<Void, Error>) -> Void)?
+
+    func performOperation() {
+        networkService.fetch { [weak self] result in
+            guard let self = self else { return }
+            self.handleResult(result)
+        }
+    }
+}
+
+// ❌ WRONG - Retain cycle
+networkService.fetch { result in
+    self.handleResult(result)  // Strong reference
+}
+```
+
+### [VEC-005] SWIFTUI BEST PRACTICES
+```swift
+// ✅ CORRECT - Proper SwiftUI architecture
+struct LibraryView: View {
+    @StateObject private var viewModel = LibraryViewModel()
+    @EnvironmentObject var appState: AppState
+    @State private var isShowingDetail = false
+
+    var body: some View {
+        content
+            .task {
+                await viewModel.loadData()
+            }
+            .refreshable {
+                await viewModel.refresh()
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if viewModel.isLoading {
+            ProgressView()
+        } else {
+            mainContent
+        }
+    }
+}
+```
+
+---
+
+## 🔄 TESTING VECTOR REQUIREMENTS
+
+### [TEST-001] UNIT TEST COVERAGE
+```swift
+// Minimum 80% code coverage
+// EVERY public function must have tests
+
+class LibraryTests: XCTestCase {
+    func testCheckoutSuccess() async throws {
+        // Given
+        let repository = Repository.mock
+        let manager = CheckoutManager()
+
+        // When
+        let result = try await manager.checkout(repository)
+
+        // Then
+        XCTAssertNotNil(result)
+        XCTAssertEqual(result.status, .active)
+    }
+}
+```
+
+### [TEST-002] UI TESTING
+```swift
+class LibraryUITests: XCTestCase {
+    func testCheckoutFlow() throws {
+        let app = XCUIApplication()
+        app.launch()
+
+        // Navigate to library
+        app.buttons["Library"].tap()
+
+        // Find and tap checkout
+        let checkoutButton = app.buttons["Check Out"].firstMatch
+        XCTAssertTrue(checkoutButton.waitForExistence(timeout: 5))
+        checkoutButton.tap()
+
+        // Verify success
+        XCTAssertTrue(app.staticTexts["Successfully checked out"].exists)
+    }
+}
+```
+
+---
+
+## 🚀 BUILD & DEPLOYMENT VECTORS
+
+### [BUILD-001] DEBUG BUILD
+```bash
+# Development build with symbols
+swift build --configuration debug
+xcodebuild -scheme GitHubFileManager -configuration Debug build
+```
+
+### [BUILD-002] RELEASE BUILD
+```bash
+# Optimized production build
+swift build --configuration release
+xcodebuild -scheme GitHubFileManager -configuration Release build
+xcodebuild -scheme GitHubFileManager -configuration Release archive
+```
+
+### [BUILD-003] CONTINUOUS INTEGRATION
+```yaml
+# .github/workflows/ci.yml
+name: CI
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Build
+        run: |
+          swift build --configuration release
+          xcodebuild test -scheme GitHubFileManager
+      - name: Verify
+        run: |
+          .build/release/GitHubFileManager --version
+```
+
+---
+
+## 📋 FEATURE DEVELOPMENT CHECKLIST
+
+### Before Starting Feature
+- [ ] Create feature branch from main
+- [ ] Update TodoWrite with feature tasks
+- [ ] Verify main branch builds cleanly
+
+### During Development
+- [ ] Follow naming conventions (VEC-001)
+- [ ] Handle optionals safely (VEC-002)
+- [ ] Implement error handling (VEC-003)
+- [ ] Check memory management (VEC-004)
+- [ ] Use SwiftUI best practices (VEC-005)
+
+### After Each Code Change
+- [ ] Run: `swift build --configuration release`
+- [ ] Fix ALL errors (0 tolerance)
+- [ ] Fix ALL warnings (or document why)
+- [ ] Run: `xcodebuild test`
+- [ ] Verify app launches: `.build/release/GitHubFileManager`
+
+### Before Merging
+- [ ] All tests pass
+- [ ] Code review completed
+- [ ] Documentation updated
+- [ ] Performance verified
+- [ ] Memory leaks checked (Instruments)
+
+---
+
+## 🔴 CRITICAL VIOLATIONS (NEVER DO)
+
+1. **NEVER** ship code with build errors
+2. **NEVER** use force unwrapping (!)
+3. **NEVER** ignore compiler warnings
+4. **NEVER** skip testing
+5. **NEVER** commit to main directly
+6. **NEVER** use synchronous network calls on main thread
+7. **NEVER** store passwords in UserDefaults
+8. **NEVER** ignore memory leaks
+
+---
+
+## 🟢 MANDATORY PRACTICES (ALWAYS DO)
+
+1. **ALWAYS** run build after every change
+2. **ALWAYS** use guard/if let for optionals
+3. **ALWAYS** handle all error cases
+4. **ALWAYS** use @MainActor for UI updates
+5. **ALWAYS** test on both Debug and Release
+6. **ALWAYS** profile performance (Instruments)
+7. **ALWAYS** document complex logic
+8. **ALWAYS** follow Apple HIG
+
+---
+
+## 📊 QUALITY METRICS
+
+### Success Criteria Per Feature
+```
+Build Time:        < 30 seconds
+Test Coverage:     > 80%
+Crash Rate:        0%
+Memory Leaks:      0
+Compiler Warnings: 0
+SwiftLint Issues:  0
+Launch Time:       < 1 second
+Response Time:     < 100ms
+```
+
+---
+
+## 🔧 VERIFICATION COMMANDS
+
+```bash
+# Full verification suite (run after EVERY feature)
+echo "=== Build Verification ==="
+swift build --configuration release || exit 1
+
+echo "=== Test Verification ==="
+swift test || exit 1
+
+echo "=== Xcode Build ==="
+xcodebuild -scheme GitHubFileManager -configuration Release build || exit 1
+
+echo "=== Launch Test ==="
+.build/release/GitHubFileManager --version || exit 1
+
+echo "=== Lint Check ==="
+swiftlint || exit 1
+
+echo "✅ ALL CHECKS PASSED - Feature ready to ship!"
+```
+
+---
+
+## 💯 SENIOR ENGINEER COMMANDMENTS
+
+1. **Quality over Speed**: Better to ship perfect tomorrow than broken today
+2. **Test Everything**: If it's not tested, it's broken
+3. **Document Intent**: Code explains what, comments explain why
+4. **Performance Matters**: Measure, don't guess
+5. **User Experience First**: Every feature must delight
+6. **Defensive Programming**: Assume everything can fail
+7. **Continuous Improvement**: Refactor as you go
+
+---
+
+*"We don't ship code, we ship experiences. Make it perfect."*
+- Apple Engineering Philosophy

@@ -1,0 +1,7 @@
+.build/
+.swiftpm/
+*.xcarchive/
+GitHubFileManager.app/
+*.pkg
+.DS_Store
+appstore_private.key

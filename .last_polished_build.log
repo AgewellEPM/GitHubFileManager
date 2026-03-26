@@ -1,0 +1,134 @@
+[0/1] Planning build
+Building for production...
+[0/4] Write sources
+[1/4] Write swift-version--58304C5D6DBC2206.txt
+[3/5] Compiling GitHubFileManager AIAssistantPanel.swift
+/Users/lukekist/GitHubFileManager/Sources/AIBuildMonitor.swift:66:13: warning: initialization of immutable value 'commit' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+ 64 |         // Stage, commit (if changes), push
+ 65 |         _ = runCommand(["git", "add", "."], in: workingDir)
+ 66 |         let commit = runCommand(["git", "commit", "-m", message], in: workingDir)
+    |             `- warning: initialization of immutable value 'commit' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+ 67 |         // If nothing to commit, proceed to push anyway to verify branch
+ 68 |         let push = runCommand(["git", "push", "origin", branch], in: workingDir)
+
+/Users/lukekist/GitHubFileManager/Sources/AutoProjectUploader.swift:184:19: warning: immutable value 'token' was never used; consider replacing with '_' or removing it [#no-usage]
+182 |         // Create GitHub repo
+183 |         guard let service = GitHubServiceManager.shared,
+184 |               let token = service.accessToken else {
+    |                   `- warning: immutable value 'token' was never used; consider replacing with '_' or removing it [#no-usage]
+185 |             print("❌ Not authenticated with GitHub")
+186 |             return
+
+/Users/lukekist/GitHubFileManager/Sources/AutoProjectUploader.swift:220:19: warning: immutable value 'username' was never used; consider replacing with '_' or removing it [#no-usage]
+218 |     private func createGitHubRepo(name: String, service: GitHubServiceManager) async -> Bool {
+219 |         guard let token = service.accessToken,
+220 |               let username = service.user?.login else {
+    |                   `- warning: immutable value 'username' was never used; consider replacing with '_' or removing it [#no-usage]
+221 |             return false
+222 |         }
+
+/Users/lukekist/GitHubFileManager/Sources/AutoProjectUploader.swift:339:28: warning: 'NSUserNotification' was deprecated in macOS 11.0: All NSUserNotifications API should be replaced with UserNotifications.frameworks API [#DeprecatedDeclaration]
+337 | 
+338 |     private func showNotification(title: String, message: String) {
+339 |         let notification = NSUserNotification()
+    |                            `- warning: 'NSUserNotification' was deprecated in macOS 11.0: All NSUserNotifications API should be replaced with UserNotifications.frameworks API [#DeprecatedDeclaration]
+340 |         notification.title = title
+341 |         notification.informativeText = message
+
+/Users/lukekist/GitHubFileManager/Sources/AutoProjectUploader.swift:342:34: warning: 'NSUserNotificationDefaultSoundName' was deprecated in macOS 11.0: All NSUserNotifications API should be replaced with UserNotifications.frameworks API [#DeprecatedDeclaration]
+340 |         notification.title = title
+341 |         notification.informativeText = message
+342 |         notification.soundName = NSUserNotificationDefaultSoundName
+    |                                  `- warning: 'NSUserNotificationDefaultSoundName' was deprecated in macOS 11.0: All NSUserNotifications API should be replaced with UserNotifications.frameworks API [#DeprecatedDeclaration]
+343 | 
+344 |         NSUserNotificationCenter.default.deliver(notification)
+
+/Users/lukekist/GitHubFileManager/Sources/AutoProjectUploader.swift:344:9: warning: 'NSUserNotificationCenter' was deprecated in macOS 11.0: All NSUserNotifications API should be replaced with UserNotifications.frameworks API [#DeprecatedDeclaration]
+342 |         notification.soundName = NSUserNotificationDefaultSoundName
+343 | 
+344 |         NSUserNotificationCenter.default.deliver(notification)
+    |         `- warning: 'NSUserNotificationCenter' was deprecated in macOS 11.0: All NSUserNotifications API should be replaced with UserNotifications.frameworks API [#DeprecatedDeclaration]
+345 |     }
+346 | 
+
+/Users/lukekist/GitHubFileManager/Sources/BlockchainAuditTrail.swift:473:9: warning: immutable property will not be decoded because it is declared with an initial value which cannot be overwritten
+471 | 
+472 | struct AuditBlock: Identifiable, Codable {
+473 |     let id = UUID()
+    |         |- warning: immutable property will not be decoded because it is declared with an initial value which cannot be overwritten
+    |         |- note: set the initial value via the initializer or explicitly define a CodingKeys enum including a 'id' case to silence this warning
+    |         `- note: make the property mutable instead
+474 |     let index: Int
+475 |     let timestamp: Date
+
+/Users/lukekist/GitHubFileManager/Sources/BlockchainAuditView.swift:479:35: warning: result of call to 'mineBlock()' is unused [#no-usage]
+477 |         showMiningProgress = true
+478 |         Task {
+479 |             await blockchainAudit.mineBlock()
+    |                                   `- warning: result of call to 'mineBlock()' is unused [#no-usage]
+480 |             showMiningProgress = false
+481 |         }
+
+/Users/lukekist/GitHubFileManager/Sources/BlockchainAuditView.swift:495:13: warning: initialization of immutable value 'exportData' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+493 | 
+494 |     private func exportAuditTrail(format: ExportFormat) {
+495 |         let exportData = blockchainAudit.exportAuditTrail(format: format)
+    |             `- warning: initialization of immutable value 'exportData' was never used; consider replacing with assignment to '_' or removing it [#no-usage]
+496 |         // In a real app, this would save to file or share
+497 |         print("Exported audit trail in \(format.rawValue) format")
+
+/Users/lukekist/GitHubFileManager/Sources/EmotionalAnimations.swift:134:20: error: ambiguous use of 'cos'
+132 |             let speed = CGFloat.random(in: 50...150)
+133 |             let velocity = CGPoint(
+134 |                 x: cos(angle) * speed,
+    |                    `- error: ambiguous use of 'cos'
+135 |                 y: sin(angle) * speed
+136 |             )
+
+CoreGraphics.cos:2:13: note: found this candidate in module 'CoreGraphics'
+1 | @available(macOS 10.9, iOS 7.0, tvOS 9.0, watchOS 2.0, visionOS 1.0, *)
+2 | public func cos(_ x: CGFloat) -> CGFloat
+  |             `- note: found this candidate in module 'CoreGraphics'
+
+_DarwinFoundation1.cos:2:13: note: found this candidate in module '_DarwinFoundation1'
+1 | @available(macOS 10.9, iOS 7.0, watchOS 2.0, tvOS 9.0, visionOS 1.0, *)
+2 | public func cos(_ x: Double) -> Double
+  |             `- note: found this candidate in module '_DarwinFoundation1'
+
+/Users/lukekist/GitHubFileManager/Sources/MenuBarManager.swift:770:52: warning: immutable value 'user' was never used; consider replacing with '_' or removing it [#no-usage]
+ 768 | 
+ 769 |     private func createRepoAndUpload(projectName: String, buildFile: URL, projectDir: URL, service: GitHubServiceManager) {
+ 770 |         guard let token = service.accessToken, let user = service.user else {
+     |                                                    `- warning: immutable value 'user' was never used; consider replacing with '_' or removing it [#no-usage]
+ 771 |             showAlert(title: "Error", message: "Missing authentication information")
+ 772 |             return
+
+/Users/lukekist/GitHubFileManager/Sources/PullRequestManager.swift:295:9: warning: immutable property will not be decoded because it is declared with an initial value which cannot be overwritten
+293 | // Additional data types for PR system
+294 | struct PREvent: Identifiable, Codable {
+295 |     let id = UUID()
+    |         |- warning: immutable property will not be decoded because it is declared with an initial value which cannot be overwritten
+    |         |- note: set the initial value via the initializer or explicitly define a CodingKeys enum including a 'id' case to silence this warning
+    |         `- note: make the property mutable instead
+296 |     let type: EventType
+297 |     let message: String
+
+/Users/lukekist/GitHubFileManager/Sources/UICustomizationPanel.swift:195:1: warning: extension declares a conformance of imported type 'Color' to imported protocols 'Decodable', 'Encodable'; this will not behave correctly if the owners of 'SwiftUICore' introduce this conformance in the future
+ 193 | 
+ 194 | // Make Color Codable
+ 195 | extension Color: Codable {
+     | |- warning: extension declares a conformance of imported type 'Color' to imported protocols 'Decodable', 'Encodable'; this will not behave correctly if the owners of 'SwiftUICore' introduce this conformance in the future
+     | `- note: add '@retroactive' to silence this warning
+ 196 |     enum CodingKeys: String, CodingKey {
+ 197 |         case red, green, blue, opacity
+
+/Users/lukekist/GitHubFileManager/Sources/UICustomizationPanel.swift:221:1: warning: extension declares a conformance of imported type 'Weight' to imported protocols 'Decodable', 'Encodable'; this will not behave correctly if the owners of 'SwiftUICore' introduce this conformance in the future
+ 219 | 
+ 220 | // Make Font.Weight Codable
+ 221 | extension Font.Weight: Codable {
+     | |- warning: extension declares a conformance of imported type 'Weight' to imported protocols 'Decodable', 'Encodable'; this will not behave correctly if the owners of 'SwiftUICore' introduce this conformance in the future
+     | `- note: add '@retroactive' to silence this warning
+ 222 |     public init(from decoder: Decoder) throws {
+ 223 |         let container = try decoder.singleValueContainer()
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
